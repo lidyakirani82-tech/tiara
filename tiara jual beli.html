@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Online - ElectroShop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-blue-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-4">
+                    <h1 class="text-2xl font-bold">🛒 ElectroShop</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="cartCount" class="bg-red-500 text-white px-2 py-1 rounded-full text-sm">0</span>
+                    <button id="cartBtn" class="hover:bg-blue-700 px-3 py-2 rounded">Keranjang</button>
+                    <button id="loginBtn" class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded">Login</button>
+                    <button id="logoutBtn" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded hidden">Logout</button>
+                    <span id="userWelcome" class="hidden"></span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Login/Register Modal -->
+        <div id="authModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+            <div class="flex items-center justify-center min-h-screen p-4">
+                <div class="bg-white rounded-lg p-6 w-full max-w-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 id="authTitle" class="text-xl font-bold">Login</h2>
+                        <button id="closeAuth" class="text-gray-500 hover:text-gray-700">✕</button>
+                    </div>
+
+                    <!-- Login Form -->
+                    <form id="loginForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Email</label>
+                            <input type="email" id="loginEmail" class="w-full border rounded px-3 py-2" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Password</label>
+                            <input type="password" id="loginPassword" class="w-full border rounded px-3 py-2" required>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Login</button>
+                    </form>
+
+                    <!-- Register Form -->
+                    <form id="registerForm" class="space-y-4 hidden">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Nama Lengkap</label>
+                            <input type="text" id="regName" class="w-full border rounded px-3 py-2" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Email</label>
+                            <input type="email" id="regEmail" class="w-full border rounded px-3 py-2" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Password</label>
+                            <input type="password" id="regPassword" class="w-full border rounded px-3 py-2" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Alamat</label>
+                            <textarea id="regAddress" class="w-full border rounded px-3 py-2" rows="3" required></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700">Daftar</button>
+                    </form>
+
+                    <div class="mt-4 text-center">
+                        <button id="switchAuth" class="text-blue-600 hover:underline">Belum punya akun? Daftar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Catalog -->
+        <div id="productCatalog" class="fade-in">
+            <h2 class="text-2xl font-bold mb-6">Produk Terbaru</h2>
+            <div id="productGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Products will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Shopping Cart -->
+        <div id="cartSection" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Keranjang Belanja</h2>
+                <button id="backToShop" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">Kembali Belanja</button>
+            </div>
+            <div id="cartItems" class="space-y-4 mb-6">
+                <!-- Cart items will be loaded here -->
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow">
+                <div class="flex justify-between items-center text-xl font-bold mb-4">
+                    <span>Total: </span>
+                    <span id="cartTotal">Rp 0</span>
+                </div>
+                <button id="checkoutBtn" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 disabled:bg-gray-400" disabled>Checkout</button>
+            </div>
+        </div>
+
+        <!-- Checkout -->
+        <div id="checkoutSection" class="hidden fade-in">
+            <h2 class="text-2xl font-bold mb-6">Checkout</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-bold mb-4">Informasi Pengiriman</h3>
+                    <form id="checkoutForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Nama Penerima</label>
+                            <input type="text" id="shipName" class="w-full border rounded px-3 py-2" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Alamat Lengkap</label>
+                            <textarea id="shipAddress" class="w-full border rounded px-3 py-2" rows="3" required></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">No. Telepon</label>
+                            <input type="tel" id="shipPhone" class="w-full border rounded px-3 py-2" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Metode Pembayaran</label>
+                            <select id="paymentMethod" class="w-full border rounded px-3 py-2" required>
+                                <option value="">Pilih Metode Pembayaran</option>
+                                <option value="transfer">Transfer Bank</option>
+                                <option value="cod">Bayar di Tempat (COD)</option>
+                                <option value="ewallet">E-Wallet</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-bold mb-4">Ringkasan Pesanan</h3>
+                    <div id="checkoutItems" class="space-y-2 mb-4">
+                        <!-- Checkout items will be loaded here -->
+                    </div>
+                    <div class="border-t pt-4">
+                        <div class="flex justify-between mb-2">
+                            <span>Subtotal:</span>
+                            <span id="checkoutSubtotal">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between mb-2">
+                            <span>Ongkir:</span>
+                            <span>Rp 15.000</span>
+                        </div>
+                        <div class="flex justify-between text-xl font-bold">
+                            <span>Total:</span>
+                            <span id="checkoutTotal">Rp 0</span>
+                        </div>
+                    </div>
+                    <button id="placeOrderBtn" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 mt-4">Buat Pesanan</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Success -->
+        <div id="orderSuccess" class="hidden fade-in text-center">
+            <div class="bg-white p-8 rounded-lg shadow max-w-md mx-auto">
+                <div class="text-6xl mb-4">✅</div>
+                <h2 class="text-2xl font-bold mb-4">Pesanan Berhasil!</h2>
+                <p class="text-gray-600 mb-4">Terima kasih atas pesanan Anda. Kami akan segera memproses pesanan Anda.</p>
+                <div class="bg-gray-100 p-4 rounded mb-4">
+                    <p class="font-bold">ID Pesanan: <span id="orderId"></span></p>
+                </div>
+                <button id="viewReceiptBtn" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 mr-2">Lihat Nota</button>
+                <button id="backToShopFromSuccess" class="bg-gray-500 text-white px-6 py-2 rounded hover:bg-gray-600">Belanja Lagi</button>
+            </div>
+        </div>
+
+        <!-- Receipt -->
+        <div id="receiptSection" class="hidden fade-in">
+            <div class="bg-white p-8 rounded-lg shadow max-w-2xl mx-auto">
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold">NOTA PEMBELIAN</h2>
+                    <p class="text-gray-600">ElectroShop</p>
+                </div>
+                <div id="receiptContent">
+                    <!-- Receipt content will be loaded here -->
+                </div>
+                <div class="mt-6 text-center">
+                    <button id="printReceipt" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 mr-2">Print</button>
+                    <button id="backFromReceipt" class="bg-gray-500 text-white px-6 py-2 rounded hover:bg-gray-600">Kembali</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="adminPanel" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Panel Admin</h2>
+                <button id="backFromAdmin" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">Kembali</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Add/Edit Product -->
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-bold mb-4">Tambah/Edit Produk</h3>
+                    <form id="productForm" class="space-y-4">
+                        <input type="hidden" id="editProductId">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Nama Produk</label>
+                            <input type="text" id="productName" class="w-full border rounded px-3 py-2" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Harga</label>
+                            <input type="number" id="productPrice" class="w-full border rounded px-3 py-2" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Deskripsi</label>
+                            <textarea id="productDesc" class="w-full border rounded px-3 py-2" rows="3" required></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Kategori</label>
+                            <select id="productCategory" class="w-full border rounded px-3 py-2" required>
+                                <option value="smartphone">Smartphone</option>
+                                <option value="laptop">Laptop</option>
+                                <option value="tablet">Tablet</option>
+                                <option value="accessories">Aksesoris</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Stok</label>
+                            <input type="number" id="productStock" class="w-full border rounded px-3 py-2" required>
+                        </div>
+                        <button type="submit" id="saveProductBtn" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Simpan Produk</button>
+                        <button type="button" id="cancelEditBtn" class="w-full bg-gray-500 text-white py-2 rounded hover:bg-gray-600 hidden">Batal Edit</button>
+                    </form>
+                </div>
+
+                <!-- Product List -->
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-bold mb-4">Daftar Produk</h3>
+                    <div id="adminProductList" class="space-y-2 max-h-96 overflow-y-auto">
+                        <!-- Admin product list will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Management -->
+            <div class="bg-white p-6 rounded-lg shadow mt-8">
+                <h3 class="text-lg font-bold mb-4">Manajemen Pesanan</h3>
+                <div id="adminOrderList" class="space-y-4">
+                    <!-- Admin order list will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let users = JSON.parse(localStorage.getItem('users') || '[]');
+        let products = JSON.parse(localStorage.getItem('products') || '[]');
+        let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+        let currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+        // Initialize default products if empty
+        if (products.length === 0) {
+            products = [{
+                id: 1,
+                name: "iPhone 15 Pro",
+                price: 15000000,
+                description: "Smartphone terbaru dengan teknologi A17 Pro chip",
+                category: "smartphone",
+                stock: 10,
+                image: "📱"
+            }, {
+                id: 2,
+                name: "MacBook Air M2",
+                price: 18000000,
+                description: "Laptop ultra-thin dengan performa tinggi",
+                category: "laptop",
+                stock: 5,
+                image: "💻"
+            }, {
+                id: 3,
+                name: "iPad Pro",
+                price: 12000000,
+                description: "Tablet profesional untuk kreativitas",
+                category: "tablet",
+                stock: 8,
+                image: "📱"
+            }, {
+                id: 4,
+                name: "AirPods Pro",
+                price: 3500000,
+                description: "Earphone wireless dengan noise cancellation",
+                category: "accessories",
+                stock: 15,
+                image: "🎧"
+            }];
+            localStorage.setItem('products', JSON.stringify(products));
+        }
+
+        // Add default admin user if no users exist
+        if (users.length === 0) {
+            users.push({
+                id: 1,
+                name: "Admin",
+                email: "admin@electroshop.com",
+                password: "admin123",
+                address: "Kantor Pusat",
+                role: "admin"
+            });
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        // DOM Elements
+        const authModal = document.getElementById('authModal');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const closeAuth = document.getElementById('closeAuth');
+        const switchAuth = document.getElementById('switchAuth');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const authTitle = document.getElementById('authTitle');
+        const userWelcome = document.getElementById('userWelcome');
+        const cartBtn = document.getElementById('cartBtn');
+        const cartCount = document.getElementById('cartCount');
+        const productCatalog = document.getElementById('productCatalog');
+        const cartSection = document.getElementById('cartSection');
+        const checkoutSection = document.getElementById('checkoutSection');
+        const orderSuccess = document.getElementById('orderSuccess');
+        const receiptSection = document.getElementById('receiptSection');
+        const adminPanel = document.getElementById('adminPanel');
+
+        // Utility Functions
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function generateOrderId() {
+            return 'ORD' + Date.now();
+        }
+
+        function saveData() {
+            localStorage.setItem('users', JSON.stringify(users));
+            localStorage.setItem('products', JSON.stringify(products));
+            localStorage.setItem('orders', JSON.stringify(orders));
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        function showSection(sectionId) {
+            const sections = ['productCatalog', 'cartSection', 'checkoutSection', 'orderSuccess', 'receiptSection', 'adminPanel'];
+            sections.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(sectionId).classList.remove('hidden');
+        }
+
+        function updateUI() {
+            if (currentUser) {
+                loginBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+                userWelcome.classList.remove('hidden');
+                userWelcome.textContent = `Halo, ${currentUser.name}`;
+
+                if (currentUser.role === 'admin') {
+                    const adminBtn = document.createElement('button');
+                    adminBtn.textContent = 'Admin Panel';
+                    adminBtn.className = 'bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded';
+                    adminBtn.onclick = () => {
+                        showSection('adminPanel');
+                        loadAdminData();
+                    };
+                    if (!document.getElementById('adminBtn')) {
+                        adminBtn.id = 'adminBtn';
+                        userWelcome.parentNode.insertBefore(adminBtn, userWelcome);
+                    }
+                }
+            } else {
+                loginBtn.classList.remove('hidden');
+                logoutBtn.classList.add('hidden');
+                userWelcome.classList.add('hidden');
+                const adminBtn = document.getElementById('adminBtn');
+                if (adminBtn) adminBtn.remove();
+            }
+            updateCartCount();
+        }
+
+        function updateCartCount() {
+            cartCount.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+        }
+
+        // Authentication
+        loginBtn.onclick = () => {
+            authModal.classList.remove('hidden');
+            showLoginForm();
+        };
+
+        closeAuth.onclick = () => {
+            authModal.classList.add('hidden');
+        };
+
+        switchAuth.onclick = () => {
+            if (loginForm.classList.contains('hidden')) {
+                showLoginForm();
+            } else {
+                showRegisterForm();
+            }
+        };
+
+        function showLoginForm() {
+            loginForm.classList.remove('hidden');
+            registerForm.classList.add('hidden');
+            authTitle.textContent = 'Login';
+            switchAuth.textContent = 'Belum punya akun? Daftar';
+        }
+
+        function showRegisterForm() {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            authTitle.textContent = 'Daftar';
+            switchAuth.textContent = 'Sudah punya akun? Login';
+        }
+
+        loginForm.onsubmit = (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const user = users.find(u => u.email === email && u.password === password);
+            if (user) {
+                currentUser = user;
+                saveData();
+                updateUI();
+                authModal.classList.add('hidden');
+                alert('Login berhasil!');
+            } else {
+                alert('Email atau password salah!');
+            }
+        };
+
+        registerForm.onsubmit = (e) => {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const address = document.getElementById('regAddress').value;
+
+            if (users.find(u => u.email === email)) {
+                alert('Email sudah terdaftar!');
+                return;
+            }
+
+            const newUser = {
+                id: users.length + 1,
+                name,
+                email,
+                password,
+                address,
+                role: 'user'
+            };
+
+            users.push(newUser);
+            saveData();
+            alert('Registrasi berhasil! Silakan login.');
+            showLoginForm();
+        };
+
+        logoutBtn.onclick = () => {
+            currentUser = null;
+            cart = [];
+            saveData();
+            updateUI();
+            showSection('productCatalog');
+            loadProducts();
+            alert('Logout berhasil!');
+        };
+
+        // Product Display
+        function loadProducts() {
+            const productGrid = document.getElementById('productGrid');
+            productGrid.innerHTML = '';
+
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow';
+                productCard.innerHTML = `
+                    <div class="text-6xl text-center mb-4">${product.image}</div>
+                    <h3 class="text-lg font-bold mb-2">${product.name}</h3>
+                    <p class="text-gray-600 mb-2">${product.description}</p>
+                    <p class="text-2xl font-bold text-blue-600 mb-4">${formatCurrency(product.price)}</p>
+                    <p class="text-sm text-gray-500 mb-4">Stok: ${product.stock}</p>
+                    <button onclick="addToCart(${product.id})" 
+                            class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:bg-gray-400"
+                            ${product.stock === 0 ? 'disabled' : ''}>
+                        ${product.stock === 0 ? 'Stok Habis' : 'Tambah ke Keranjang'}
+                    </button>
+                `;
+                productGrid.appendChild(productCard);
+            });
+        }
+
+        function addToCart(productId) {
+            if (!currentUser) {
+                alert('Silakan login terlebih dahulu!');
+                return;
+            }
+
+            const product = products.find(p => p.id === productId);
+            if (!product || product.stock === 0) return;
+
+            const existingItem = cart.find(item => item.productId === productId);
+            if (existingItem) {
+                if (existingItem.quantity < product.stock) {
+                    existingItem.quantity++;
+                } else {
+                    alert('Stok tidak mencukupi!');
+                    return;
+                }
+            } else {
+                cart.push({
+                    productId,
+                    quantity: 1,
+                    price: product.price
+                });
+            }
+
+            saveData();
+            updateCartCount();
+            alert('Produk ditambahkan ke keranjang!');
+        }
+
+        // Cart Management
+        cartBtn.onclick = () => {
+            if (!currentUser) {
+                alert('Silakan login terlebih dahulu!');
+                return;
+            }
+            showSection('cartSection');
+            loadCart();
+        };
+
+        document.getElementById('backToShop').onclick = () => {
+            showSection('productCatalog');
+        };
+
+        function loadCart() {
+            const cartItems = document.getElementById('cartItems');
+            const cartTotal = document.getElementById('cartTotal');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+
+            cartItems.innerHTML = '';
+            let total = 0;
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-center text-gray-500">Keranjang kosong</p>';
+                checkoutBtn.disabled = true;
+            } else {
+                cart.forEach((item, index) => {
+                    const product = products.find(p => p.id === item.productId);
+                    if (!product) return;
+
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+
+                    const cartItem = document.createElement('div');
+                    cartItem.className = 'bg-white p-4 rounded-lg shadow flex justify-between items-center';
+                    cartItem.innerHTML = `
+                        <div class="flex items-center space-x-4">
+                            <div class="text-3xl">${product.image}</div>
+                            <div>
+                                <h4 class="font-bold">${product.name}</h4>
+                                <p class="text-gray-600">${formatCurrency(item.price)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center space-x-2">
+                                <button onclick="updateCartQuantity(${index}, -1)" class="bg-gray-200 px-2 py-1 rounded">-</button>
+                                <span class="px-3">${item.quantity}</span>
+                                <button onclick="updateCartQuantity(${index}, 1)" class="bg-gray-200 px-2 py-1 rounded">+</button>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-bold">${formatCurrency(itemTotal)}</p>
+                                <button onclick="removeFromCart(${index})" class="text-red-500 text-sm hover:underline">Hapus</button>
+                            </div>
+                        </div>
+                    `;
+                    cartItems.appendChild(cartItem);
+                });
+                checkoutBtn.disabled = false;
+            }
+
+            cartTotal.textContent = formatCurrency(total);
+        }
+
+        function updateCartQuantity(index, change) {
+            const item = cart[index];
+            const product = products.find(p => p.id === item.productId);
+
+            const newQuantity = item.quantity + change;
+            if (newQuantity <= 0) {
+                removeFromCart(index);
+                return;
+            }
+
+            if (newQuantity > product.stock) {
+                alert('Stok tidak mencukupi!');
+                return;
+            }
+
+            item.quantity = newQuantity;
+            saveData();
+            loadCart();
+            updateCartCount();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            saveData();
+            loadCart();
+            updateCartCount();
+        }
+
+        // Checkout
+        document.getElementById('checkoutBtn').onclick = () => {
+            showSection('checkoutSection');
+            loadCheckout();
+        };
+
+        function loadCheckout() {
+            const checkoutItems = document.getElementById('checkoutItems');
+            const checkoutSubtotal = document.getElementById('checkoutSubtotal');
+            const checkoutTotal = document.getElementById('checkoutTotal');
+
+            // Pre-fill shipping info
+            document.getElementById('shipName').value = currentUser.name;
+            document.getElementById('shipAddress').value = currentUser.address;
+
+            checkoutItems.innerHTML = '';
+            let subtotal = 0;
+
+            cart.forEach(item => {
+                const product = products.find(p => p.id === item.productId);
+                if (!product) return;
+
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+
+                const checkoutItem = document.createElement('div');
+                checkoutItem.className = 'flex justify-between';
+                checkoutItem.innerHTML = `
+                    <span>${product.name} x${item.quantity}</span>
+                    <span>${formatCurrency(itemTotal)}</span>
+                `;
+                checkoutItems.appendChild(checkoutItem);
+            });
+
+            const shipping = 15000;
+            const total = subtotal + shipping;
+
+            checkoutSubtotal.textContent = formatCurrency(subtotal);
+            checkoutTotal.textContent = formatCurrency(total);
+        }
+
+        document.getElementById('placeOrderBtn').onclick = () => {
+            const form = document.getElementById('checkoutForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const orderId = generateOrderId();
+            const orderData = {
+                id: orderId,
+                userId: currentUser.id,
+                items: [...cart],
+                shipping: {
+                    name: document.getElementById('shipName').value,
+                    address: document.getElementById('shipAddress').value,
+                    phone: document.getElementById('shipPhone').value
+                },
+                payment: document.getElementById('paymentMethod').value,
+                subtotal: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+                shipping_cost: 15000,
+                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0) + 15000,
+                status: 'pending',
+                date: new Date().toISOString()
+            };
+
+            // Update product stock
+            cart.forEach(item => {
+                const product = products.find(p => p.id === item.productId);
+                if (product) {
+                    product.stock -= item.quantity;
+                }
+            });
+
+            orders.push(orderData);
+            cart = [];
+            saveData();
+
+            document.getElementById('orderId').textContent = orderId;
+            showSection('orderSuccess');
+            updateCartCount();
+        };
+
+        // Order Success
+        document.getElementById('viewReceiptBtn').onclick = () => {
+            const orderId = document.getElementById('orderId').textContent;
+            showReceipt(orderId);
+        };
+
+        document.getElementById('backToShopFromSuccess').onclick = () => {
+            showSection('productCatalog');
+        };
+
+        // Receipt
+        function showReceipt(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            const receiptContent = document.getElementById('receiptContent');
+            receiptContent.innerHTML = `
+                <div class="border-b pb-4 mb-4">
+                    <div class="flex justify-between mb-2">
+                        <span>ID Pesanan:</span>
+                        <span class="font-bold">${order.id}</span>
+                    </div>
+                    <div class="flex justify-between mb-2">
+                        <span>Tanggal:</span>
+                        <span>${new Date(order.date).toLocaleDateString('id-ID')}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Status:</span>
+                        <span class="font-bold text-green-600">${order.status.toUpperCase()}</span>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <h4 class="font-bold mb-2">Informasi Pengiriman:</h4>
+                    <p>${order.shipping.name}</p>
+                    <p>${order.shipping.address}</p>
+                    <p>${order.shipping.phone}</p>
+                </div>
+                
+                <div class="mb-4">
+                    <h4 class="font-bold mb-2">Detail Pesanan:</h4>
+                    ${order.items.map(item => {
+                        const product = products.find(p => p.id === item.productId);
+                        return `
+                            <div class="flex justify-between mb-1">
+                                <span>${product ? product.name : 'Produk'} x${item.quantity}</span>
+                                <span>${formatCurrency(item.price * item.quantity)}</span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+                
+                <div class="border-t pt-4">
+                    <div class="flex justify-between mb-2">
+                        <span>Subtotal:</span>
+                        <span>${formatCurrency(order.subtotal)}</span>
+                    </div>
+                    <div class="flex justify-between mb-2">
+                        <span>Ongkir:</span>
+                        <span>${formatCurrency(order.shipping_cost)}</span>
+                    </div>
+                    <div class="flex justify-between text-xl font-bold">
+                        <span>Total:</span>
+                        <span>${formatCurrency(order.total)}</span>
+                    </div>
+                </div>
+                
+                <div class="mt-6 text-center text-sm text-gray-600">
+                    <p>Terima kasih atas kepercayaan Anda!</p>
+                    <p>ElectroShop - Toko Elektronik Terpercaya</p>
+                </div>
+            `;
+            
+            showSection('receiptSection');
+        }
+
+        document.getElementById('printReceipt').onclick = () => {
+            window.print();
+        };
+
+        document.getElementById('backFromReceipt').onclick = () => {
+            showSection('productCatalog');
+        };
+
+        // Admin Panel
+        function loadAdminData() {
+            loadAdminProducts();
+            loadAdminOrders();
+        }
+
+        function loadAdminProducts() {
+            const adminProductList = document.getElementById('adminProductList');
+            adminProductList.innerHTML = '';
+            
+            products.forEach(product => {
+                const productItem = document.createElement('div');
+                productItem.className = 'flex justify-between items-center p-3 border rounded';
+                productItem.innerHTML = `
+                    <div>
+                        <h5 class="font-bold">${product.name}</h5>
+                        <p class="text-sm text-gray-600">${formatCurrency(product.price)} - Stok: ${product.stock}</p>
+                    </div>
+                    <div class="space-x-2">
+                        <button onclick="editProduct(${product.id})" class="bg-yellow-500 text-white px-3 py-1 rounded text-sm hover:bg-yellow-600">Edit</button>
+                        <button onclick="deleteProduct(${product.id})" class="bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600">Hapus</button>
+                    </div>
+                `;
+                adminProductList.appendChild(productItem);
+            });
+        }
+
+        function loadAdminOrders() {
+            const adminOrderList = document.getElementById('adminOrderList');
+            adminOrderList.innerHTML = '';
+            
+            orders.forEach(order => {
+                const orderItem = document.createElement('div');
+                orderItem.className = 'bg-gray-50 p-4 rounded border';
+                orderItem.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h5 class="font-bold">${order.id}</h5>
+                            <p class="text-sm text-gray-600">${new Date(order.date).toLocaleDateString('id-ID')}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold">${formatCurrency(order.total)}</p>
+                            <span class="text-sm px-2 py-1 rounded ${order.status === 'pending' ? 'bg-yellow-200' : 'bg-green-200'}">${order.status}</span>
+                        </div>
+                    </div>
+                    <p class="text-sm mb-2">Penerima: ${order.shipping.name}</p>
+                    <div class="flex space-x-2">
+                        <button onclick="updateOrderStatus('${order.id}', 'processing')" class="bg-blue-500 text-white px-3 py-1 rounded text-sm hover:bg-blue-600">Proses</button>
+                        <button onclick="updateOrderStatus('${order.id}', 'shipped')" class="bg-green-500 text-white px-3 py-1 rounded text-sm hover:bg-green-600">Kirim</button>
+                        <button onclick="showReceipt('${order.id}')" class="bg-gray-500 text-white px-3 py-1 rounded text-sm hover:bg-gray-600">Lihat</button>
+                    </div>
+                `;
+                adminOrderList.appendChild(orderItem);
+            });
+        }
+
+        // Product Management
+        document.getElementById('productForm').onsubmit = (e) => {
+            e.preventDefault();
+            
+            const productData = {
+                name: document.getElementById('productName').value,
+                price: parseInt(document.getElementById('productPrice').value),
+                description: document.getElementById('productDesc').value,
+                category: document.getElementById('productCategory').value,
+                stock: parseInt(document.getElementById('productStock').value),
+                image: getProductEmoji(document.getElementById('productCategory').value)
+            };
+            
+            const editId = document.getElementById('editProductId').value;
+            
+            if (editId) {
+                // Edit existing product
+                const productIndex = products.findIndex(p => p.id === parseInt(editId));
+                if (productIndex !== -1) {
+                    products[productIndex] = { ...products[productIndex], ...productData };
+                }
+                document.getElementById('cancelEditBtn').classList.add('hidden');
+                document.getElementById('saveProductBtn').textContent = 'Simpan Produk';
+            } else {
+                // Add new product
+                productData.id = Math.max(...products.map(p => p.id), 0) + 1;
+                products.push(productData);
+            }
+            
+            saveData();
+            loadAdminProducts();
+            loadProducts();
+            document.getElementById('productForm').reset();
+            document.getElementById('editProductId').value = '';
+            alert('Produk berhasil disimpan!');
+        };
+
+        function getProductEmoji(category) {
+            const emojis = {
+                smartphone: '📱',
+                laptop: '💻',
+                tablet: '📱',
+                accessories: '🎧'
+            };
+            return emojis[category] || '📦';
+        }
+
+        function editProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            document.getElementById('editProductId').value = product.id;
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productDesc').value = product.description;
+            document.getElementById('productCategory').value = product.category;
+            document.getElementById('productStock').value = product.stock;
+            
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            document.getElementById('saveProductBtn').textContent = 'Update Produk';
+        }
+
+        function deleteProduct(productId) {
+            if (confirm('Yakin ingin menghapus produk ini?')) {
+                products = products.filter(p => p.id !== productId);
+                saveData();
+                loadAdminProducts();
+                loadProducts();
+                alert('Produk berhasil dihapus!');
+            }
+        }
+
+        document.getElementById('cancelEditBtn').onclick = () => {
+            document.getElementById('productForm').reset();
+            document.getElementById('editProductId').value = '';
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+            document.getElementById('saveProductBtn').textContent = 'Simpan Produk';
+        };
+
+        function updateOrderStatus(orderId, status) {
+            const order = orders.find(o => o.id === orderId);
+            if (order) {
+                order.status = status;
+                saveData();
+                loadAdminOrders();
+                alert('Status pesanan berhasil diupdate!');
+            }
+        }
+
+        document.getElementById('backFromAdmin').onclick = () => {
+            showSection('productCatalog');
+        };
+
+        // Initialize
+        updateUI();
+        loadProducts();
+    </script>
+    <script>
+        (function() {
+            function c() {
+                var b = a.contentDocument || a.contentWindow.document;
+                if (b) {
+                    var d = b.createElement('script');
+                    d.innerHTML = "window.__CF$cv$params={r:'984fac43064fa07e',t:'MTc1ODg1NzMyNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+                    b.getElementsByTagName('head')[0].appendChild(d)
+                }
+            }
+            if (document.body) {
+                var a = document.createElement('iframe');
+                a.height = 1;
+                a.width = 1;
+                a.style.position = 'absolute';
+                a.style.top = 0;
+                a.style.left = 0;
+                a.style.border = 'none';
+                a.style.visibility = 'hidden';
+                document.body.appendChild(a);
+                if ('loading' !== document.readyState) c();
+                else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c);
+                else {
+                    var e = document.onreadystatechange || function() {};
+                    document.onreadystatechange = function(b) {
+                        e(b);
+                        'loading' !== document.readyState && (document.onreadystatechange = e, c())
+                    }
+                }
+            }
+        })();
+    </script>
+</body>
+
+</html>
